@@ -18,8 +18,9 @@ SimpleCov.formatter = SimpleCov::Formatter::LcovFormatter
 
 SimpleCov.start do
   # Only Formula/ and Casks/ are the product; the stub and the specs are
-  # infrastructure and stay out of the report.
-  add_filter do |source|
+  # infrastructure and stay out of the report. (skip is the simplecov 1.x
+  # spelling of the old add_filter, which 1.x deprecates.)
+  skip do |source|
     !source.filename.match?(%r{/(Formula|Casks)/})
   end
 end
