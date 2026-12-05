@@ -261,6 +261,8 @@ the scored criteria.
 
 ## After you submit
 
+- Replace every `NNNNN` in both guides with the real project number, so
+  the placeholder never leaks into the README badge snippet.
 - All six section counters should read full, and the project page should
   flip to "in_progress" or "passing" depending on how the SHOULD and
   SUGGESTED items came out.
@@ -274,3 +276,14 @@ the scored criteria.
   against the tap (criterion 22 flips from N/A), if vulnerability reports
   start arriving (criterion 30 flips from N/A), or if maintenance goes
   quiet.
+
+## Keeping these honest
+
+A few answers quote facts that go stale on their own: the release count
+and latest release date (13 `maintained`, 18 `version_unique`), the
+example PR numbers (39, 42, and silver's 31), the open code scanning
+alerts (62), and silver's coverage number and commit counts. Re-check
+them against the releases page, `gh pr view`, and the code scanning page
+before pasting, and refresh this guide when you cut a release. Note that
+a shallow CI checkout has no tags, so count releases with
+`gh release list`, not `git tag`.
