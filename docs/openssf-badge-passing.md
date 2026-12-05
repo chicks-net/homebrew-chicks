@@ -263,6 +263,7 @@ the scored criteria.
 
 - Replace every `NNNNN` in both guides with the real project number, so
   the placeholder never leaks into the README badge snippet.
+  `grep -rn NNNNN docs/ README.md` should come back empty afterward.
 - All six section counters should read full, and the project page should
   flip to "in_progress" or "passing" depending on how the SHOULD and
   SUGGESTED items came out.
