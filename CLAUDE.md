@@ -220,6 +220,9 @@ Run markdown linting locally: `markdownlint-cli2 **/*.md`
   - `compliance.just` - Repository compliance checks
   - `shellcheck.just` - Shell script linting
   - `pr-hook.just` - Optional pre-PR hooks (currently not used)
+- `docs/openssf-badge-passing.md` and `docs/openssf-badge-silver.md` are
+  copy-paste companions for the OpenSSF Best Practices badge form; update
+  them when the evidence they cite changes
 - Main branch is `main` (referenced throughout gh-process.just)
 - PR descriptions auto-generated from commit messages with "Done" and "Meta" sections
 - The tap follows naming convention `homebrew-chicks` which makes it accessible as `chicks-net/chicks`

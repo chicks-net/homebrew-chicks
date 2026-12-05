@@ -1,0 +1,6 @@
+# The OpenSSF badge guides in this directory are mostly wide copy-paste
+# tables, and the justifications carry bare URLs on purpose: the
+# bestpractices.dev form wants plain URLs pasted into its text fields,
+# not Markdown links. Everything else follows the repo-wide config.
+extends: ../.markdownlint.yml
+MD034: false
