@@ -1,8 +1,8 @@
 class ChicksGitTools < Formula
   desc "Git/GitHub automation: repos-summary, github_fix_https, apply-ruleset"
   homepage "https://github.com/chicks-net/chicks-home"
-  url "https://github.com/chicks-net/chicks-home/archive/refs/tags/v42.8.tar.gz"
-  sha256 "094e1a6670b03169328589f3012373e527e5d759230f13648eab7a80e447b195"
+  url "https://github.com/chicks-net/chicks-home/archive/refs/tags/v42.9.tar.gz"
+  sha256 "0d8fc6cb99ae1947e7f5ae7d461324365b841244970732b5e494eb1c5771a350"
   license "GPL-2.0-only"
 
   depends_on "gh"
