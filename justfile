@@ -24,7 +24,7 @@ test-chicks-text-tools:
 	echo "{{BLUE}}Testing chicks-text-tools formula...{{NORMAL}}"
 
 	# Ensure tap exists
-	if ! brew tap | grep -q "chicks-net/chicks"; then
+	if ! grep -q "chicks-net/chicks" < <(brew tap); then
 		echo "{{GREEN}}Tapping chicks-net/chicks...{{NORMAL}}"
 		brew tap chicks-net/chicks
 	fi
@@ -89,7 +89,7 @@ test-chicks-git-tools:
 	echo "{{BLUE}}Testing chicks-git-tools formula...{{NORMAL}}"
 
 	# Ensure tap exists
-	if ! brew tap | grep -q "chicks-net/chicks"; then
+	if ! grep -q "chicks-net/chicks" < <(brew tap); then
 		echo "{{GREEN}}Tapping chicks-net/chicks...{{NORMAL}}"
 		brew tap chicks-net/chicks
 	fi
@@ -159,7 +159,7 @@ test-chicks-monitoring-tools:
 	echo "{{BLUE}}Testing chicks-monitoring-tools formula...{{NORMAL}}"
 
 	# Ensure tap exists
-	if ! brew tap | grep -q "chicks-net/chicks"; then
+	if ! grep -q "chicks-net/chicks" < <(brew tap); then
 		echo "{{GREEN}}Tapping chicks-net/chicks...{{NORMAL}}"
 		brew tap chicks-net/chicks
 	fi
@@ -233,7 +233,7 @@ test-google-plus-posts-dumper:
 	echo "{{BLUE}}Testing google-plus-posts-dumper formula...{{NORMAL}}"
 
 	# Ensure tap exists
-	if ! brew tap | grep -q "chicks-net/chicks"; then
+	if ! grep -q "chicks-net/chicks" < <(brew tap); then
 		echo "{{GREEN}}Tapping chicks-net/chicks...{{NORMAL}}"
 		brew tap chicks-net/chicks
 	fi
@@ -292,7 +292,7 @@ test-ctm:
 	echo "{{BLUE}}Testing ctm formula...{{NORMAL}}"
 
 	# Ensure tap exists
-	if ! brew tap | grep -q "chicks-net/chicks"; then
+	if ! grep -q "chicks-net/chicks" < <(brew tap); then
 		echo "{{GREEN}}Tapping chicks-net/chicks...{{NORMAL}}"
 		brew tap chicks-net/chicks
 	fi
@@ -353,7 +353,7 @@ test-gh-observer:
 	echo "{{BLUE}}Testing gh-observer cask...{{NORMAL}}"
 
 	# Ensure tap exists
-	if ! brew tap | grep -q "chicks-net/chicks"; then
+	if ! grep -q "chicks-net/chicks" < <(brew tap); then
 		echo "{{GREEN}}Tapping chicks-net/chicks...{{NORMAL}}"
 		brew tap chicks-net/chicks
 	fi
@@ -383,7 +383,7 @@ test-gh-observer:
 
 	# Verify extension is installed
 	echo "{{GREEN}}Verifying gh observer is installed...{{NORMAL}}"
-	gh extension list | grep -q "fini-net/gh-observer"
+	grep -q "fini-net/gh-observer" < <(gh extension list)
 
 	# Test that gh observer works (may fail if not in a git repo)
 	echo "{{GREEN}}Testing gh observer command...{{NORMAL}}"
@@ -412,7 +412,7 @@ test-chicks-desktop:
 	echo "{{BLUE}}Testing chicks-desktop formula...{{NORMAL}}"
 
 	# Ensure tap exists
-	if ! brew tap | grep -q "chicks-net/chicks"; then
+	if ! grep -q "chicks-net/chicks" < <(brew tap); then
 		echo "{{GREEN}}Tapping chicks-net/chicks...{{NORMAL}}"
 		brew tap chicks-net/chicks
 	fi
