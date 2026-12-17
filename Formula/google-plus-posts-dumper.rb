@@ -1,8 +1,8 @@
 class GooglePlusPostsDumper < Formula
   desc "Convert Google+ Takeout archives to Markdown files"
   homepage "https://github.com/chicks-net/google-plus-posts-dumper"
-  url "https://github.com/chicks-net/google-plus-posts-dumper/archive/refs/tags/v1.2.tar.gz"
-  sha256 "95d7535b198a9842048d5ecd19a7abbc53732321a66f9f0ddf6f1a65c0846a05"
+  url "https://github.com/chicks-net/google-plus-posts-dumper/archive/refs/tags/v1.3.tar.gz"
+  sha256 "a872af2eeac30e561b896132d1b2704a5c28a4c321f112240aec7890dbc5a4f3"
   license "GPL-2.0-only"
 
   depends_on "rust" => :build
