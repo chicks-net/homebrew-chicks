@@ -130,6 +130,29 @@ Usage:
 ctm status 192.168.1.100
 ```
 
+### curses-clock
+
+A big curses clock that draws the time with fixed-size PSF fonts:
+
+- **cclock** - full-screen terminal clock, press any key to quit
+
+Installation:
+
+```bash
+brew install chicks-net/chicks/curses-clock
+```
+
+Builds [curses-clock](https://github.com/chicks-net/curses-clock) from
+source and installs the bundled fonts to `share/curses-clock/fonts`, which
+`cclock` already knows to search.
+
+Usage:
+
+```bash
+cclock
+cclock --write-config   # write the default config to ~/.config/curses-clock/
+```
+
 ### chicks-desktop
 
 Meta-package for full desktop environment setup. Installs 50+ CLI tools and provides a setup script for GUI applications and home directory configuration.

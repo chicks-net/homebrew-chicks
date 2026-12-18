@@ -42,6 +42,13 @@ brew install chicks-net/chicks/<formula-name>
   - Formula file: `Formula/ctm.rb`
   - First formula in the tap to install prebuilt release binaries
 
+- **curses-clock** - Big curses clock drawn with PSF fonts (binary is `cclock`)
+  - Source: <https://github.com/chicks-net/curses-clock>
+  - Builds the C source with `make install`; depends on `pkgconf` (build), `glib`,
+    `json-glib`, and `ncurses` (`uses_from_macos`)
+  - Fonts go to `pkgshare/fonts`, compiled in via `FONTDIR`
+  - Formula file: `Formula/curses-clock.rb`
+
 - **chicks-desktop** - Meta-package for full desktop environment setup
   - Source: <https://github.com/chicks-net/chicks-home> (tarball used as placeholder; Brewfile and setup script generated inline)
   - Depends on 50+ CLI formulae (agg, bat, git, gh, just, ripgrep, starship, etc.) plus `chicks-git-tools`
@@ -117,6 +124,18 @@ To uninstall:
 
 ```bash
 just uninstall-google-plus-posts-dumper
+```
+
+For curses-clock:
+
+```bash
+just test-curses-clock
+```
+
+To uninstall:
+
+```bash
+just uninstall-curses-clock
 ```
 
 For chicks-desktop:
