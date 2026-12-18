@@ -1,8 +1,8 @@
 class ChicksGitTools < Formula
-  desc "Git/GitHub automation: repos-summary, github_fix_https, apply-ruleset"
+  desc "Git/GitHub tools: repos-summary, github_fix_https, apply-ruleset, add-scorecard"
   homepage "https://github.com/chicks-net/chicks-home"
-  url "https://github.com/chicks-net/chicks-home/archive/refs/tags/v42.9.tar.gz"
-  sha256 "0d8fc6cb99ae1947e7f5ae7d461324365b841244970732b5e494eb1c5771a350"
+  url "https://github.com/chicks-net/chicks-home/archive/refs/tags/v43.0.tar.gz"
+  sha256 "f975dea8f70cb28e991eba5dab621b7cec59380c1241644290ddf0856e409303"
   license "GPL-2.0-only"
 
   depends_on "gh"
@@ -13,6 +13,7 @@ class ChicksGitTools < Formula
     bin.install "bin/repos-summary"
     bin.install "github/github_fix_https"
     bin.install "github/apply-ruleset"
+    bin.install "bin/add-scorecard"
     pkgshare.install "github/rulesets"
   end
 
@@ -28,6 +29,10 @@ class ChicksGitTools < Formula
     # Test apply-ruleset requires arguments
     output = shell_output("#{bin}/apply-ruleset 2>&1", 1)
     assert_match(/not found|usage|argument|requires|ruleset/i, output)
+
+    # Test add-scorecard prints usage with --help
+    output = shell_output("#{bin}/add-scorecard --help")
+    assert_match(/Usage: add-scorecard/, output)
 
     # Verify rulesets installed and are valid JSON
     assert_path_exists pkgshare/"rulesets/default-linear.json"

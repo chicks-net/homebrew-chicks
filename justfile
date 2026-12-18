@@ -128,6 +128,9 @@ test-chicks-git-tools:
 	echo "{{GREEN}}Testing apply-ruleset...{{NORMAL}}"
 	apply-ruleset 2>&1 || true
 
+	echo "{{GREEN}}Testing add-scorecard...{{NORMAL}}"
+	add-scorecard --help
+
 	# Verify rulesets are installed
 	echo "{{GREEN}}Checking for bundled rulesets...{{NORMAL}}"
 	PKGSHARE="$(brew --prefix)/share/chicks-git-tools"

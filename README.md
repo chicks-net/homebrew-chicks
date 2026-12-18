@@ -46,6 +46,7 @@ Git and GitHub automation utilities:
 - **repos-summary** - Comprehensive repository health checker
 - **github_fix_https** - Convert HTTPS repo clones to SSH
 - **apply-ruleset** - Apply GitHub rulesets via API
+- **add-scorecard** - Add an OpenSSF Scorecard workflow and README badge to a repo
 
 Installation:
 
@@ -67,6 +68,13 @@ apply-ruleset "$RULESETS/require-pr.json" my-repo
 ```
 
 **Note:** `apply-ruleset` works on public repos (requires GitHub Pro for private repos).
+
+Add OpenSSF Scorecard to a repo (use `--dry-run` to preview):
+
+```bash
+add-scorecard --dry-run path/to/my-repo
+add-scorecard path/to/my-repo
+```
 
 ### chicks-monitoring-tools
 

@@ -18,7 +18,7 @@ brew install chicks-net/chicks/<formula-name>
   - Depends on `lsof`
   - Formula file: `Formula/chicks-text-tools.rb`
 
-- **chicks-git-tools** - Git/GitHub automation utilities (repos-summary, github_fix_https, apply-ruleset)
+- **chicks-git-tools** - Git/GitHub automation utilities (repos-summary, github_fix_https, apply-ruleset, add-scorecard)
   - Source: <https://github.com/chicks-net/chicks-home>
   - Depends on `git`, `gh`, `jq`
   - Formula file: `Formula/chicks-git-tools.rb`
