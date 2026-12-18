@@ -349,6 +349,66 @@ test-ctm:
 uninstall-ctm:
 	brew uninstall ctm || echo "{{YELLOW}}Formula not installed{{NORMAL}}"
 
+# Test the curses-clock formula
+[group('Formula')]
+test-curses-clock:
+	#!/usr/bin/env bash
+	set -euo pipefail
+	echo "{{BLUE}}Testing curses-clock formula...{{NORMAL}}"
+
+	# Ensure tap exists
+	if ! grep -q "chicks-net/chicks" < <(brew tap); then
+		echo "{{GREEN}}Tapping chicks-net/chicks...{{NORMAL}}"
+		brew tap chicks-net/chicks
+	fi
+
+	# Copy local formula to tapped repository
+	echo "{{GREEN}}Copying formula to tap directory...{{NORMAL}}"
+	BREW_REPO="$(brew --repository)"
+	TAP_DIR="$BREW_REPO/Library/Taps/chicks-net/homebrew-chicks"
+	if [[ ! -d "$TAP_DIR" ]]; then
+		echo "{{RED}}Error: Tap directory not found at $TAP_DIR{{NORMAL}}"
+		exit 1
+	fi
+	mkdir -p "$TAP_DIR/Formula"
+
+	# Only copy if source and destination are different
+	if [[ ! Formula/curses-clock.rb -ef "$TAP_DIR/Formula/curses-clock.rb" ]]; then
+		cp Formula/curses-clock.rb "$TAP_DIR/Formula/"
+		chmod 644 "$TAP_DIR/Formula/curses-clock.rb"
+		echo "{{GREEN}}Formula copied successfully{{NORMAL}}"
+	else
+		echo "{{GREEN}}Formula already in place (symlinked tap directory){{NORMAL}}"
+	fi
+
+	# Install formula (always builds from source)
+	echo "{{GREEN}}Installing formula...{{NORMAL}}"
+	brew install chicks-net/chicks/curses-clock
+
+	# Verify tool is installed
+	echo "{{GREEN}}Verifying cclock is installed...{{NORMAL}}"
+	which cclock
+	cclock --help
+
+	# Run formula tests
+	echo "{{GREEN}}Running formula test suite...{{NORMAL}}"
+	brew test curses-clock
+
+	# Run brew audit
+	echo "{{GREEN}}Running brew audit...{{NORMAL}}"
+	brew audit --strict --online curses-clock
+
+	# Run brew style
+	echo "{{GREEN}}Running brew style...{{NORMAL}}"
+	brew style Formula/*.rb
+
+	echo "{{GREEN}}All tests passed!{{NORMAL}}"
+
+# Uninstall the curses-clock formula
+[group('Formula')]
+uninstall-curses-clock:
+	brew uninstall curses-clock || echo "{{YELLOW}}Formula not installed{{NORMAL}}"
+
 # Test the gh-observer cask
 [group('Cask')]
 test-gh-observer:

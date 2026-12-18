@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # formula_spec.rb - loads every Formula/*.rb against the Homebrew DSL stub
-# and executes install (both File.exist? paths), the test block, and
-# caveats. Combined with the stub's platform-branch cycling, every load
+# and executes install (both File.exist? paths), the test block (once per
+# OS), and caveats. Combined with the stub's platform-branch cycling, every load
 # executes every executable line, which keeps Ruby's per-load coverage
 # counters from dropping lines no matter which example runs last.
 
@@ -38,9 +38,23 @@ RSpec.describe "formula coverage harness" do
     allow(File).to receive(:exist?).and_call_original
     allow(File).to receive(:exist?).with("main.go").and_return(true)
     formula.install
-    formula.instance_exec(&klass.test_block) if klass.test_block
+    run_test_block(formula, klass)
     formula.caveats if formula.respond_to?(:caveats)
     formula
+  end
+
+  # Test blocks run once per fake OS so OS.mac?/OS.linux? branches both
+  # execute. Some set ENV (as brew test allows, in its own process); here
+  # that would leak into later examples, so ENV is put back afterwards.
+  def run_test_block(formula, klass)
+    return unless klass.test_block
+
+    saved_env = ENV.to_h
+    HomebrewStub.with_os(%i[mac linux]) do
+      formula.instance_exec(&klass.test_block)
+    end
+  ensure
+    ENV.replace(saved_env) if saved_env
   end
 
   Dir[File.join(formula_dir, "*.rb")].sort.each do |path|
@@ -92,6 +106,19 @@ RSpec.describe "formula coverage harness" do
       # one checksum per url
       expect(klass.dsl_calls[:sha256].length).to eq(5)
       expect(klass.dsl_calls[:depends_on]).to be_empty
+    end
+  end
+
+  # curses-clock.rb compiles its font directory into cclock; the install
+  # has to put the fonts in pkgshare and tell make so.
+  describe "curses-clock.rb install" do
+    it "runs make install with the prefix and a pkgshare font directory" do
+      klass = load_formula(File.join(formula_dir, "curses-clock.rb"))
+      run_formula(klass)
+
+      make = HomebrewStub.system_log.find { |args| args.first == "make" }
+      expect(make).to include("install", a_string_starting_with("PREFIX="))
+      expect(make).to include(a_string_matching(%r{\AFONTDIR=.*/share/fonts\z}))
     end
   end
 

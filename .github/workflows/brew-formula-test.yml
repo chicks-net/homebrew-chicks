@@ -41,3 +41,7 @@ jobs:
       - name: Test chicks-text-tools formula
         run: just test-chicks-text-tools
         shell: bash
+
+      - name: Test curses-clock formula
+        run: just test-curses-clock
+        shell: bash

@@ -21,6 +21,9 @@
 #   * The specs run `install` twice per load, once with the real
 #     File.exist? and once with it stubbed true, so source-build fallback
 #     branches execute too.
+#   * Test blocks run once per fake OS (OS.mac? then OS.linux?), so
+#     branches like curses-clock.rb's macOS-vs-util-linux script(1) call
+#     execute on every load.
 #   * The cask specs run postflight under both gh-extension states so its
 #     upgrade-vs-install if/else takes both branches.
 #
@@ -183,7 +186,7 @@ module HomebrewStub
       "stubbed shell output\n"
     end
 
-    def pipe_output(_command, _stdin = nil, **_kwargs)
+    def pipe_output(_command, _stdin = nil, _expected_exit_status = nil, **_kwargs)
       "stubbed pipe output\n"
     end
 
@@ -269,11 +272,12 @@ module HomebrewStub
   end
 
   class << self
-    attr_accessor :arch, :gh_extension_installed
+    attr_accessor :arch, :os, :gh_extension_installed
 
     # Fake platform state, reset before every example.
     def reset!
       @arch = :arm
+      @os = :mac
       @gh_extension_installed = false
       @system_log = []
       @install_log = []
@@ -294,6 +298,20 @@ module HomebrewStub
           yield
         ensure
           @arch = previous
+        end
+      end
+    end
+
+    # Same shape as with_arch, for OS.mac?/OS.linux?: the formula spec
+    # runs each test block under both.
+    def with_os(oses)
+      previous = @os
+      oses.each do |os|
+        @os = os
+        begin
+          yield
+        ensure
+          @os = previous
         end
       end
     end
@@ -332,6 +350,19 @@ module Hardware
       def intel?
         HomebrewStub.arch == :intel
       end
+    end
+  end
+end
+
+# Homebrew's OS, driven by the fake os instead of the host.
+module OS
+  class << self
+    def mac?
+      HomebrewStub.os == :mac
+    end
+
+    def linux?
+      HomebrewStub.os == :linux
     end
   end
 end
