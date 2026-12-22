@@ -1,6 +1,6 @@
 cask "gh-observer" do
-  version "0.8"
-  sha256 "8c3edbd7630a4278a69ef532aba9021fc7f4578ff9ceb650641e53683b0bfe01"
+  version "4.4.3"
+  sha256 "5f52ae619b184691279f29f15b63a7cddeb22a6fd1efa2eb68458efbdbff2c40"
 
   url "https://github.com/fini-net/gh-observer/archive/refs/tags/v#{version}.tar.gz"
   name "GitHub Observer"
