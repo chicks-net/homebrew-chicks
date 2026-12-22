@@ -19,7 +19,9 @@
 # (or refreshes) a pull request against the default branch. BRANCH belongs to
 # this job: anything else committed there is overwritten. Run it from an
 # up-to-date checkout of the default branch. On GitHub Actions the commit is
-# authored by github-actions[bot]; elsewhere it uses your own git identity.
+# authored by github-actions[bot] and the pull request is opened with the
+# GH_OBSERVER_UPDATE_TOKEN secret (see the workflow); elsewhere both use your
+# own git and gh credentials.
 #
 # Needs: git, gh, curl, `sort -V`, and sha256sum or shasum.
 
@@ -28,7 +30,6 @@ set -euo pipefail
 CASK_FILE=${CASK_FILE:-Casks/gh-observer.rb}
 UPSTREAM_REPO=${UPSTREAM_REPO:-fini-net/gh-observer}
 BRANCH=${BRANCH:-update/gh-observer}
-ASSIGNEE=${ASSIGNEE:-chicks-net}
 
 DRY_RUN=false
 case "${1:-}" in
@@ -162,7 +163,7 @@ else
 fi
 
 # actions/checkout leaves no credentials behind (persist-credentials is
-# false), so let git borrow the job's gh token for the push
+# false), so let git borrow the token gh is using for the push
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
 	gh auth setup-git
 fi
@@ -184,13 +185,11 @@ else
 	gh pr create --head "$BRANCH" --title "$subject" --body "$pr_body"
 fi
 
-# Pull requests opened with GITHUB_TOKEN do not trigger other workflows, so
-# the labelling and assigning that auto-assign.yml would do happens here
+# The label Renovate's pull requests carry (see .github/renovate.json), when
+# the repository has it. Assignment is left to auto-assign.yml, which runs on
+# the pull request like on any other
 if [[ "$(gh label list --json name --jq 'any(.[]; .name == "dependencies")')" == true ]]; then
 	gh pr edit "$BRANCH" --add-label dependencies
-fi
-if ! gh pr edit "$BRANCH" --add-assignee "$ASSIGNEE" >/dev/null; then
-	echo "warning: could not assign the pull request to $ASSIGNEE" >&2
 fi
 
 echo "pull request: $(gh pr view "$BRANCH" --json url --jq .url)"

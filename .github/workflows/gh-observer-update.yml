@@ -6,6 +6,14 @@ name: Update gh-observer cask
 # a new release is out, this workflow opens (or refreshes) a pull request that
 # bumps the cask's version and sha256. The logic lives in
 # .github/scripts/update-gh-observer-cask.sh.
+#
+# The pull request is opened with the GH_OBSERVER_UPDATE_TOKEN secret, a
+# fine-grained PAT, and not with this workflow's own token. A pull request
+# opened with the workflow's token does not trigger other workflows, so the
+# gitleaks and Checkov checks the main branch ruleset requires would never
+# run and the pull request could not be merged. When the token expires, push
+# fails with an authentication error: generate a new token and update the
+# secret. Creating the token is described in CLAUDE.md.
 
 on:
   schedule:
@@ -28,10 +36,8 @@ jobs:
     name: Check for a new gh-observer release
     runs-on: ubuntu-latest
     permissions:
-      # Push the update branch
-      contents: write
-      # Open, label and assign the pull request
-      pull-requests: write
+      # Read the repository (the push itself uses the token secret)
+      contents: read
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
@@ -47,7 +53,19 @@ jobs:
       - name: Lint update script
         run: shellcheck .github/scripts/update-gh-observer-cask.sh
 
+      # Without the secret, gh would fall back to no credentials at all and
+      # fail with a login prompt that does not say which secret is missing
+      - name: Check that the pull request token is configured
+        env:
+          PR_TOKEN: ${{ secrets.GH_OBSERVER_UPDATE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PR_TOKEN" ]]; then
+            echo "::error::Repository secret GH_OBSERVER_UPDATE_TOKEN is not set. It must hold a fine-grained PAT with Contents and Pull requests set to read and write, so the pull request triggers the required checks. See CLAUDE.md."
+            exit 1
+          fi
+
       - name: Update cask and open pull request
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GH_OBSERVER_UPDATE_TOKEN }}
         run: bash .github/scripts/update-gh-observer-cask.sh
