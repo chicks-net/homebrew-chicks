@@ -36,10 +36,15 @@ RSpec.describe "cask coverage harness" do
         HomebrewStub.gh_extension_installed = true
         ctx.instance_exec(&cask.blocks[:postflight])
         ctx.instance_exec(&cask.blocks[:uninstall_postflight])
-        ctx.instance_exec(&cask.blocks[:test])
 
-        expect(cask.blocks.keys).to contain_exactly(:postflight, :uninstall_postflight, :test)
+        expect(cask.blocks.keys).to contain_exactly(:postflight, :uninstall_postflight)
         expect(cask.caveats).to include("gh observer")
+
+        # The stub records any stanza, but the real cask DSL has no `license`
+        # or `test`, and Homebrew refuses to load a cask that uses either
+        # (#77). A `test do` block would land in blocks, not dsl_calls, which
+        # the contain_exactly above already rules out.
+        expect(cask.dsl_calls.keys).not_to include(:license, :test)
 
         # The upgrade-vs-install fork took both branches.
         commands = HomebrewStub.system_log

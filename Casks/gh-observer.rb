@@ -6,7 +6,6 @@ cask "gh-observer" do
   name "GitHub Observer"
   desc "Terminal UI for watching GitHub Actions CI/CD workflows with runtime metrics"
   homepage "https://github.com/fini-net/gh-observer"
-  license "GPL-2.0"
 
   depends_on formula: "gh"
 
@@ -15,6 +14,9 @@ cask "gh-observer" do
   # tarball is verified by sha256 but its contents are not directly used.
   # Upgrades via `brew upgrade` will pull the latest version from GitHub,
   # which may differ from the version specified in this cask.
+  #
+  # Deliberately no `license` or `test` stanza: neither exists in the cask
+  # DSL, and either one makes Homebrew refuse to load the cask at all (#77).
   stage_only true
 
   postflight do
@@ -36,11 +38,6 @@ cask "gh-observer" do
     system_command "#{HOMEBREW_PREFIX}/bin/gh",
                    args:         ["extension", "remove", "fini-net/gh-observer"],
                    must_succeed: false
-  end
-
-  test do
-    output = shell_output("#{HOMEBREW_PREFIX}/bin/gh extension list 2>&1")
-    assert_match "fini-net/gh-observer", output
   end
 
   caveats <<~EOS
