@@ -79,8 +79,15 @@ if [[ "$url_template" != *'#{version}'* ]]; then
 fi
 
 # `releases/latest` skips drafts and prereleases, so this is the newest
-# full release, not just the newest tag
-latest_tag=$(gh api "repos/$UPSTREAM_REPO/releases/latest" --jq .tag_name)
+# full release, not just the newest tag.
+# This one lookup deliberately runs on the workflow's own token (GITHUB_TOKEN)
+# and not on the pull request token: gh prefers GH_TOKEN, so the token to
+# use is named here. Reading a public repository needs nothing more, while
+# the upstream owner can have personal access token policies that reject
+# the pull request token outright, even for public data. Outside GitHub
+# Actions GITHUB_TOKEN is normally unset, and an empty GH_TOKEN makes gh
+# fall back to the saved login.
+latest_tag=$(GH_TOKEN="${GITHUB_TOKEN:-}" gh api "repos/$UPSTREAM_REPO/releases/latest" --jq .tag_name)
 if [[ "$latest_tag" != v* ]]; then
 	echo "error: latest release tag '$latest_tag' does not start with v" >&2
 	exit 1
