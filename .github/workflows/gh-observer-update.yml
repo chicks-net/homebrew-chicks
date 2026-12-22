@@ -1,0 +1,53 @@
+name: Update gh-observer cask
+
+# Keeps Casks/gh-observer.rb in step with new fini-net/gh-observer releases.
+# Renovate cannot do this: its homebrew manager only reads files under
+# Formula/ and needs a `class ... < Formula`, so it never sees the cask. When
+# a new release is out, this workflow opens (or refreshes) a pull request that
+# bumps the cask's version and sha256. The logic lives in
+# .github/scripts/update-gh-observer-cask.sh.
+
+on:
+  schedule:
+    # Daily, 04:21 UTC. Off the top of the hour: scheduled jobs cluster there
+    # and GitHub delays them under load.
+    - cron: '21 4 * * *'
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A scheduled run and a manual run must not push to the update branch at once
+concurrency:
+  group: gh-observer-update
+  cancel-in-progress: false
+
+# global permissions
+permissions: {}
+
+jobs:
+  update:
+    name: Check for a new gh-observer release
+    runs-on: ubuntu-latest
+    permissions:
+      # Push the update branch
+      contents: write
+      # Open, label and assign the pull request
+      pull-requests: write
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The update script only runs here, so lint it on every run to catch
+      # drift early. shellcheck is preinstalled on hosted runners.
+      - name: Lint update script
+        run: shellcheck .github/scripts/update-gh-observer-cask.sh
+
+      - name: Update cask and open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/update-gh-observer-cask.sh

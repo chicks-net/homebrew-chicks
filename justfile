@@ -468,6 +468,16 @@ test-gh-observer:
 uninstall-gh-observer:
 	brew uninstall --cask gh-observer || echo "{{YELLOW}}Cask not installed{{NORMAL}}"
 
+# Report whether the gh-observer cask is behind the latest upstream release
+[group('Cask')]
+update-gh-observer:
+	bash .github/scripts/update-gh-observer-cask.sh --dry-run
+
+# Update the gh-observer cask to the latest release and open a pull request
+[group('Cask')]
+update-gh-observer-pr:
+	bash .github/scripts/update-gh-observer-cask.sh
+
 # Test the chicks-desktop formula
 [group('Formula')]
 test-chicks-desktop:
