@@ -63,6 +63,10 @@ brew install chicks-net/chicks/<formula-name>
   - Depends on `gh` (formula)
   - Cask file: `Casks/gh-observer.rb`
   - Installed as a GitHub CLI extension via `postflight`
+  - The cask's `version` and `sha256` are refreshed by a daily job,
+    `.github/workflows/gh-observer-update.yml` (logic in
+    `.github/scripts/update-gh-observer-cask.sh`); Renovate cannot do it
+    because its Homebrew manager only reads `Formula/` files
 
 ## Testing Formulas
 
@@ -136,6 +140,17 @@ To uninstall:
 
 ```bash
 just uninstall-curses-clock
+```
+
+For the gh-observer cask, check for a new upstream release (dry run) or
+update the cask and open a PR (what the daily job does):
+
+```bash
+just update-gh-observer
+```
+
+```bash
+just update-gh-observer-pr
 ```
 
 For chicks-desktop:
@@ -229,6 +244,16 @@ Workflows run on PRs and pushes to main:
 - **auto-assign** - Automatically assigns issues/PRs to `chicks-net`
 - **claude-code-review** - Claude AI review automation
 - **claude** - Additional Claude integration
+- **gh-observer-update** - Runs daily (not on PRs or pushes); opens a PR when
+  a new `fini-net/gh-observer` release is out
+  - Opens the PR with the `GH_OBSERVER_UPDATE_TOKEN` repo secret, because a PR
+    opened with the workflow's own token never gets the required checks
+  - To create or renew that token: GitHub, Settings, Developer settings,
+    Personal access tokens, Fine-grained tokens, Generate new token. Use
+    resource owner `chicks-net`, repository access limited to
+    `homebrew-chicks`, and repository permissions Contents and Pull
+    requests set to read and write. Then store it with
+    `gh secret set GH_OBSERVER_UPDATE_TOKEN --repo chicks-net/homebrew-chicks`
 
 Run markdown linting locally: `markdownlint-cli2 **/*.md`
 

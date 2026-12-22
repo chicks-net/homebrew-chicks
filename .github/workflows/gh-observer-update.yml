@@ -1,0 +1,71 @@
+name: Update gh-observer cask
+
+# Keeps Casks/gh-observer.rb in step with new fini-net/gh-observer releases.
+# Renovate cannot do this: its homebrew manager only reads files under
+# Formula/ and needs a `class ... < Formula`, so it never sees the cask. When
+# a new release is out, this workflow opens (or refreshes) a pull request that
+# bumps the cask's version and sha256. The logic lives in
+# .github/scripts/update-gh-observer-cask.sh.
+#
+# The pull request is opened with the GH_OBSERVER_UPDATE_TOKEN secret, a
+# fine-grained PAT, and not with this workflow's own token. A pull request
+# opened with the workflow's token does not trigger other workflows, so the
+# gitleaks and Checkov checks the main branch ruleset requires would never
+# run and the pull request could not be merged. When the token expires, push
+# fails with an authentication error: generate a new token and update the
+# secret. Creating the token is described in CLAUDE.md.
+
+on:
+  schedule:
+    # Daily, 04:21 UTC. Off the top of the hour: scheduled jobs cluster there
+    # and GitHub delays them under load.
+    - cron: '21 4 * * *'
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A scheduled run and a manual run must not push to the update branch at once
+concurrency:
+  group: gh-observer-update
+  cancel-in-progress: false
+
+# global permissions
+permissions: {}
+
+jobs:
+  update:
+    name: Check for a new gh-observer release
+    runs-on: ubuntu-latest
+    permissions:
+      # Read the repository (the push itself uses the token secret)
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The update script only runs here, so lint it on every run to catch
+      # drift early. shellcheck is preinstalled on hosted runners.
+      - name: Lint update script
+        run: shellcheck .github/scripts/update-gh-observer-cask.sh
+
+      # Without the secret, gh would fall back to no credentials at all and
+      # fail with a login prompt that does not say which secret is missing
+      - name: Check that the pull request token is configured
+        env:
+          PR_TOKEN: ${{ secrets.GH_OBSERVER_UPDATE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PR_TOKEN" ]]; then
+            echo "::error::Repository secret GH_OBSERVER_UPDATE_TOKEN is not set. It must hold a fine-grained PAT with Contents and Pull requests set to read and write, so the pull request triggers the required checks. See CLAUDE.md."
+            exit 1
+          fi
+
+      - name: Update cask and open pull request
+        env:
+          GH_TOKEN: ${{ secrets.GH_OBSERVER_UPDATE_TOKEN }}
+        run: bash .github/scripts/update-gh-observer-cask.sh
