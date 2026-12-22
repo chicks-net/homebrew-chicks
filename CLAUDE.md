@@ -247,7 +247,9 @@ Workflows run on PRs and pushes to main:
 - **gh-observer-update** - Runs daily (not on PRs or pushes); opens a PR when
   a new `fini-net/gh-observer` release is out
   - Opens the PR with the `GH_OBSERVER_UPDATE_TOKEN` repo secret, because a PR
-    opened with the workflow's own token never gets the required checks
+    opened with the workflow's own token never gets the required checks. The
+    upstream release lookup uses the workflow's own token, so the secret's
+    token is only ever sent to this repository
   - To create or renew that token: GitHub, Settings, Developer settings,
     Personal access tokens, Fine-grained tokens, Generate new token. Use
     resource owner `chicks-net`, repository access limited to

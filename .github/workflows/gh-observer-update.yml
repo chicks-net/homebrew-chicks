@@ -11,9 +11,12 @@ name: Update gh-observer cask
 # fine-grained PAT, and not with this workflow's own token. A pull request
 # opened with the workflow's token does not trigger other workflows, so the
 # gitleaks and Checkov checks the main branch ruleset requires would never
-# run and the pull request could not be merged. When the token expires, push
-# fails with an authentication error: generate a new token and update the
-# secret. Creating the token is described in CLAUDE.md.
+# run and the pull request could not be merged. The secret's token is only
+# used for this repository: the script looks up the upstream release with the
+# workflow's own token, because the upstream owner's personal access token
+# policies can reject the secret's token. When the token expires, push fails
+# with an authentication error: generate a new token and update the secret.
+# Creating the token is described in CLAUDE.md.
 
 on:
   schedule:
@@ -65,7 +68,12 @@ jobs:
             exit 1
           fi
 
+      # GH_TOKEN is the pull request token, used for the push and the pull
+      # request. GITHUB_TOKEN is the workflow's own read-only token, which
+      # the script uses only to look up the upstream release. It is set for
+      # every step anyway; naming it here shows the two tokens side by side.
       - name: Update cask and open pull request
         env:
           GH_TOKEN: ${{ secrets.GH_OBSERVER_UPDATE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: bash .github/scripts/update-gh-observer-cask.sh
