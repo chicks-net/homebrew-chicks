@@ -42,6 +42,9 @@ class CursesClock < Formula
     else
       "script -qec '#{clock}' /dev/null"
     end
-    assert_match "exiting because the user hit a key", pipe_output("TERM=xterm #{pty}", "q", 0)
+    # the raw terminal output can carry bytes that aren't valid UTF-8, which
+    # makes assert_match raise instead of match, so scrub them out first
+    output = pipe_output("TERM=xterm #{pty}", "q", 0).scrub
+    assert_match "exiting because the user hit a key", output
   end
 end
